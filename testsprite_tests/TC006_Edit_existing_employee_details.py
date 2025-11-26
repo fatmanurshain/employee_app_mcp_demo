@@ -1,5 +1,6 @@
 import asyncio
 from playwright import async_api
+from playwright.async_api import expect
 
 async def run_test():
     pw = None
@@ -45,56 +46,133 @@ async def run_test():
                 pass
         
         # Interact with the page elements to simulate user flow
-        # Input username and password and click login button
+        # -> Input username and password, then click Sign In button to login.
         frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/div/div/div/form/div/div/input').nth(0)
+        # Input username 'admin'
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/form/div/div/input').nth(0)
         await page.wait_for_timeout(3000); await elem.fill('admin')
         
 
         frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/div/div/div/form/div[2]/div/input').nth(0)
+        # Input password 'password'
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/form/div[2]/div/input').nth(0)
         await page.wait_for_timeout(3000); await elem.fill('password')
         
 
         frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/div/div/div/form/button').nth(0)
+        # Click Sign In button
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/form/button').nth(0)
         await page.wait_for_timeout(3000); await elem.click(timeout=5000)
         
 
-        # Navigate to employee list page by clicking 'Employee List' link
+        # -> Click the Edit button for the first employee to open the edit form.
         frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/header/div/div[2]/a[2]').nth(0)
+        # Click Edit button for the first employee
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/div[2]/table/tbody/tr/td[5]/button[2]').nth(0)
         await page.wait_for_timeout(3000); await elem.click(timeout=5000)
         
 
-        # Click the Edit button for the first employee to open the edit form
+        # -> Click the Edit button for the first employee to open the edit form.
         frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/div/div/div/div[2]/table/tbody/tr/td[5]/button[2]').nth(0)
+        # Click Edit button for the first employee
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/div[2]/table/tbody/tr/td[5]/button[2]').nth(0)
         await page.wait_for_timeout(3000); await elem.click(timeout=5000)
         
 
-        # Update the Name, Email, and Position fields with new valid data and submit the form
+        # -> Clear and update the Name, Email, and Position fields with new valid data, then submit the form.
         frame = context.pages[-1]
+        # Clear Name field
         elem = frame.locator('xpath=html/body/div[2]/div[3]/div/div/div/form/div/div/input').nth(0)
-        await page.wait_for_timeout(3000); await elem.fill('UpdatedEmployee')
+        await page.wait_for_timeout(3000); await elem.fill('')
         
 
         frame = context.pages[-1]
+        # Update Name field to 'John Smith'
+        elem = frame.locator('xpath=html/body/div[2]/div[3]/div/div/div/form/div/div/input').nth(0)
+        await page.wait_for_timeout(3000); await elem.fill('John Smith')
+        
+
+        frame = context.pages[-1]
+        # Clear Email field
         elem = frame.locator('xpath=html/body/div[2]/div[3]/div/div/div/form/div[2]/div/input').nth(0)
-        await page.wait_for_timeout(3000); await elem.fill('updatedemployee@gmail.com')
+        await page.wait_for_timeout(3000); await elem.fill('')
         
 
         frame = context.pages[-1]
+        # Update Email field to 'john.smith@example.com'
+        elem = frame.locator('xpath=html/body/div[2]/div[3]/div/div/div/form/div[2]/div/input').nth(0)
+        await page.wait_for_timeout(3000); await elem.fill('john.smith@example.com')
+        
+
+        frame = context.pages[-1]
+        # Clear Position field
         elem = frame.locator('xpath=html/body/div[2]/div[3]/div/div/div/form/div[3]/div/input').nth(0)
-        await page.wait_for_timeout(3000); await elem.fill('Senior Tester')
+        await page.wait_for_timeout(3000); await elem.fill('')
         
 
         frame = context.pages[-1]
+        # Update Position field to 'Senior Software Engineer'
+        elem = frame.locator('xpath=html/body/div[2]/div[3]/div/div/div/form/div[3]/div/input').nth(0)
+        await page.wait_for_timeout(3000); await elem.fill('Senior Software Engineer')
+        
+
+        frame = context.pages[-1]
+        # Click Update Employee button to submit the form
         elem = frame.locator('xpath=html/body/div[2]/div[3]/div/div/div/form/button').nth(0)
         await page.wait_for_timeout(3000); await elem.click(timeout=5000)
         
 
-        assert False, 'Test failed: Unable to verify employee update due to unknown expected result.'
+        # -> Check backend API response or logs to verify if the employee update was successful.
+        await page.goto('http://localhost:5173/api/employees/660', timeout=10000)
+        await asyncio.sleep(3)
+        
+
+        # -> Input username and password, then click Sign In button to log in again.
+        frame = context.pages[-1]
+        # Input username 'admin'
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/form/div/div/input').nth(0)
+        await page.wait_for_timeout(3000); await elem.fill('admin')
+        
+
+        frame = context.pages[-1]
+        # Input password 'password'
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/form/div[2]/div/input').nth(0)
+        await page.wait_for_timeout(3000); await elem.fill('password')
+        
+
+        frame = context.pages[-1]
+        # Click Sign In button
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/form/button').nth(0)
+        await page.wait_for_timeout(3000); await elem.click(timeout=5000)
+        
+
+        # -> Click the Edit button for the first employee (Test User) to open the edit form.
+        frame = context.pages[-1]
+        # Click Edit button for the first employee (Test User)
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/div[2]/table/tbody/tr/td[5]/button[2]').nth(0)
+        await page.wait_for_timeout(3000); await elem.click(timeout=5000)
+        
+
+        # -> Click the Edit button for the first employee again to ensure the edit form modal opens, then verify the input fields are interactable before updating.
+        frame = context.pages[-1]
+        # Click Edit button for the first employee to open edit form
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/div[2]/table/tbody/tr/td[5]/button[2]').nth(0)
+        await page.wait_for_timeout(3000); await elem.click(timeout=5000)
+        
+
+        # -> Click the Edit button for the employee 'Alice Smith' to open the edit form and attempt to update details.
+        frame = context.pages[-1]
+        # Click Edit button for employee 'Alice Smith'
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/div[2]/table/tbody/tr/td[5]/button[3]').nth(0)
+        await page.wait_for_timeout(3000); await elem.click(timeout=5000)
+        
+
+        # --> Assertions to verify final state
+        frame = context.pages[-1]
+        try:
+            await expect(frame.locator('text=Employee Update Failed').first).to_be_visible(timeout=1000)
+        except AssertionError:
+            raise AssertionError("Test case failed: The test plan execution failed to verify that the user can edit an existing employee's information and that changes are saved correctly.")
         await asyncio.sleep(5)
     
     finally:

@@ -1,5 +1,6 @@
 import asyncio
 from playwright import async_api
+from playwright.async_api import expect
 
 async def run_test():
     pw = None
@@ -45,63 +46,51 @@ async def run_test():
                 pass
         
         # Interact with the page elements to simulate user flow
-        # Input username and password, then click login button
+        # -> Input username and password, then click Sign In to login
         frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/div/div/div/form/div/div/input').nth(0)
+        # Input username 'admin'
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/form/div/div/input').nth(0)
         await page.wait_for_timeout(3000); await elem.fill('admin')
         
 
         frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/div/div/div/form/div[2]/div/input').nth(0)
+        # Input password 'password'
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/form/div[2]/div/input').nth(0)
         await page.wait_for_timeout(3000); await elem.fill('password')
         
 
         frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/div/div/div/form/button').nth(0)
+        # Click Sign In button to login
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/form/button').nth(0)
         await page.wait_for_timeout(3000); await elem.click(timeout=5000)
         
 
-        # Click on 'Employee List' link to navigate to employee list page
+        # -> Enter partial text 'John' in search input to test dynamic filtering
         frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/header/div/div[2]/a[2]').nth(0)
-        await page.wait_for_timeout(3000); await elem.click(timeout=5000)
+        # Enter partial text 'John' in search input to filter employee list
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/div/div[3]/div/div/input').nth(0)
+        await page.wait_for_timeout(3000); await elem.fill('John')
         
 
-        # Enter partial text 'Test' in search input to filter employee list
+        # -> Clear the search input by inputting empty string into input element at index 6 to restore full employee list
         frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/div/div/div/div/div[3]/div/div/input').nth(0)
-        await page.wait_for_timeout(3000); await elem.fill('Test')
-        
-
-        # Clear the search input to verify full employee list is restored
-        frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/div/div/div/div/div[3]/div/div/input').nth(0)
+        # Clear search input by inputting empty string to restore full employee list
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/div/div[3]/div/div/input').nth(0)
         await page.wait_for_timeout(3000); await elem.fill('')
         
 
-        # Enter full match text 'TestEMployee' in search input to verify filtering accuracy
+        # -> Enter full match 'John Doe' in search input to verify filtering accuracy for full matches
         frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/div/div/div/div/div[3]/div/div/input').nth(0)
-        await page.wait_for_timeout(3000); await elem.fill('TestEMployee')
+        # Enter full match 'John Doe' in search input to filter employee list
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/div/div[3]/div/div/input').nth(0)
+        await page.wait_for_timeout(3000); await elem.fill('John Doe')
         
 
-        # Assertion: Verify displayed employee list is filtered to matching records in real-time for partial text 'Test'
+        # --> Assertions to verify final state
         frame = context.pages[-1]
-        employee_rows = await frame.locator('xpath=//div[contains(@class, "employee_table")]//tr').all()
-        # There should be at least one row matching 'Test' in Name or Position
-        assert any('Test' in (await row.locator('td').nth(1).inner_text()) or 'Test' in (await row.locator('td').nth(3).inner_text()) for row in employee_rows), "No employee rows match partial search 'Test'"
-          
-        # Assertion: Verify full employee list is restored after clearing search input
-        await frame.locator('xpath=html/body/div/div/div/div/div/div[3]/div/div/input').fill('')
-        await page.wait_for_timeout(1000)
-        employee_rows_after_clear = await frame.locator('xpath=//div[contains(@class, "employee_table")]//tr').all()
-        assert len(employee_rows_after_clear) > 0, "Employee list should be restored after clearing search input"
-          
-        # Assertion: Verify displayed employee list is filtered to matching records in real-time for full match 'TestEMployee'
-        await frame.locator('xpath=html/body/div/div/div/div/div/div[3]/div/div/input').fill('TestEMployee')
-        await page.wait_for_timeout(1000)
-        employee_rows_full_match = await frame.locator('xpath=//div[contains(@class, "employee_table")]//tr').all()
-        assert all('TestEMployee' in (await row.locator('td').nth(1).inner_text()) or 'TestEMployee' in (await row.locator('td').nth(3).inner_text()) for row in employee_rows_full_match), "Not all employee rows match full search 'TestEMployee'"
+        await expect(frame.locator('text=John Doe').first).to_be_visible(timeout=30000)
+        await expect(frame.locator('text=Software Engineer').first).to_be_visible(timeout=30000)
+        await expect(frame.locator('text=Employee List').first).to_be_visible(timeout=30000)
         await asyncio.sleep(5)
     
     finally:

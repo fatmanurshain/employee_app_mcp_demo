@@ -1,5 +1,6 @@
 import asyncio
 from playwright import async_api
+from playwright.async_api import expect
 
 async def run_test():
     pw = None
@@ -45,23 +46,32 @@ async def run_test():
                 pass
         
         # Interact with the page elements to simulate user flow
-        # Input invalid username and password
+        # -> Input invalid username and password
         frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/div/div/div/form/div/div/input').nth(0)
+        # Input invalid username
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/form/div/div/input').nth(0)
         await page.wait_for_timeout(3000); await elem.fill('wronguser')
         
 
         frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/div/div/div/form/div[2]/div/input').nth(0)
+        # Input invalid password
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/form/div[2]/div/input').nth(0)
         await page.wait_for_timeout(3000); await elem.fill('wrongpassword')
         
 
         frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/div/div/div/form/button').nth(0)
+        # Click the Sign In button to attempt login with invalid credentials
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/form/button').nth(0)
         await page.wait_for_timeout(3000); await elem.click(timeout=5000)
         
 
-        assert False, 'Test failed: Expected login to fail with invalid credentials, but it did not.'
+        # --> Assertions to verify final state
+        frame = context.pages[-1]
+        await expect(frame.locator('text=Welcome Back').first).to_be_visible(timeout=30000)
+        await expect(frame.locator('text=Sign in to your account').first).to_be_visible(timeout=30000)
+        await expect(frame.locator('text=Username *').first).to_be_visible(timeout=30000)
+        await expect(frame.locator('text=Password *').first).to_be_visible(timeout=30000)
+        await expect(frame.locator('text=SIGN IN').first).to_be_visible(timeout=30000)
         await asyncio.sleep(5)
     
     finally:

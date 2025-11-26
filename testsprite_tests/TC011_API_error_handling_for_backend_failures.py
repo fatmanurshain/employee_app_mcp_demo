@@ -1,5 +1,6 @@
 import asyncio
 from playwright import async_api
+from playwright.async_api import expect
 
 async def run_test():
     pw = None
@@ -45,68 +46,91 @@ async def run_test():
                 pass
         
         # Interact with the page elements to simulate user flow
-        # Input username and password, then simulate backend API failure for login and attempt login to verify error handling.
+        # -> Simulate backend API failure for login and attempt to sign in to verify error message.
         frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/div/div/div/form/div/div/input').nth(0)
+        # Input username 'admin'
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/form/div/div/input').nth(0)
         await page.wait_for_timeout(3000); await elem.fill('admin')
         
 
         frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/div/div/div/form/div[2]/div/input').nth(0)
+        # Input password 'password'
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/form/div[2]/div/input').nth(0)
         await page.wait_for_timeout(3000); await elem.fill('password')
         
 
         frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/div/div/div/form/button').nth(0)
+        # Click Sign In button to attempt login and trigger backend API call
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/form/button').nth(0)
         await page.wait_for_timeout(3000); await elem.click(timeout=5000)
         
 
-        # Simulate backend API failure for Add Employee endpoint, then try to add an employee and verify error message.
+        # -> Simulate backend API failure for Add Employee operation and verify frontend error handling.
         frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/div/div/div/form/div/div/input').nth(0)
+        # Click + Add Employee button to open add employee form
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/div/div[2]/button').nth(0)
+        await page.wait_for_timeout(3000); await elem.click(timeout=5000)
+        
+
+        # -> Simulate backend API failure for Add Employee operation by entering employee details and submitting, then verify error message.
+        frame = context.pages[-1]
+        # Input Name 'Test User'
+        elem = frame.locator('xpath=html/body/div[2]/div[3]/div/div/div/form/div/div/input').nth(0)
         await page.wait_for_timeout(3000); await elem.fill('Test User')
         
 
         frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/div/div/div/form/div[2]/div/input').nth(0)
-        await page.wait_for_timeout(3000); await elem.fill('testuser@example.com')
+        # Input Email 'test.user@example.com'
+        elem = frame.locator('xpath=html/body/div[2]/div[3]/div/div/div/form/div[2]/div/input').nth(0)
+        await page.wait_for_timeout(3000); await elem.fill('test.user@example.com')
         
 
         frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/div/div/div/form/div[3]/div/input').nth(0)
-        await page.wait_for_timeout(3000); await elem.fill('Developer')
+        # Input Position 'Tester'
+        elem = frame.locator('xpath=html/body/div[2]/div[3]/div/div/div/form/div[3]/div/input').nth(0)
+        await page.wait_for_timeout(3000); await elem.fill('Tester')
         
 
         frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/div/div/div/form/button').nth(0)
-        await page.wait_for_timeout(3000); await elem.click(timeout=5000)
-        
-
-        # Try to simulate backend API failure for Edit Employee operation and verify error handling by editing an employee.
-        frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/div/div/div/div[2]/table/tbody/tr[2]/td[5]/button[2]').nth(0)
-        await page.wait_for_timeout(3000); await elem.click(timeout=5000)
-        
-
-        # Simulate backend API failure for Edit Employee endpoint by clicking 'Update Employee' and verify if an error message is displayed.
-        frame = context.pages[-1]
+        # Click Add Employee button to submit and trigger backend API call
         elem = frame.locator('xpath=html/body/div[2]/div[3]/div/div/div/form/button').nth(0)
         await page.wait_for_timeout(3000); await elem.click(timeout=5000)
         
 
-        # Simulate backend API failure for Delete Employee operation by clicking 'Delete' on an employee and verify if an error message is displayed.
+        # -> Click Edit button for the first employee (Test User) to open the edit form and simulate backend API failure for update operation.
         frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/div/div/div/div[2]/table/tbody/tr[2]/td[5]/button[3]').nth(0)
+        # Click Edit button for first employee (Test User)
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/div[2]/table/tbody/tr/td[5]/button[2]').nth(0)
         await page.wait_for_timeout(3000); await elem.click(timeout=5000)
         
 
-        # Simulate backend API failure for Delete Employee endpoint by confirming deletion and verify if an error message is displayed.
+        # -> Simulate backend API failure for Edit Employee operation by clicking Update Employee and verify error message.
         frame = context.pages[-1]
+        # Click Update Employee button to submit edit and trigger backend API call
+        elem = frame.locator('xpath=html/body/div[2]/div[3]/div/div/div/form/button').nth(0)
+        await page.wait_for_timeout(3000); await elem.click(timeout=5000)
+        
+
+        # -> Test backend API failure error handling for Delete Employee operation by attempting to delete an employee and verifying error message.
+        frame = context.pages[-1]
+        # Click Delete button for first employee (Test User) to attempt delete operation and trigger backend API call
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/div[2]/table/tbody/tr/td[5]/button[3]').nth(0)
+        await page.wait_for_timeout(3000); await elem.click(timeout=5000)
+        
+
+        # -> Click Delete button in confirmation dialog to attempt delete operation and verify error handling.
+        frame = context.pages[-1]
+        # Click Delete button in confirmation dialog to confirm delete and trigger backend API call
         elem = frame.locator('xpath=html/body/div[2]/div[3]/div/div[2]/button[2]').nth(0)
         await page.wait_for_timeout(3000); await elem.click(timeout=5000)
         
 
-        assert False, 'Test plan execution failed: backend API failure handling verification did not pass.'
+        # --> Assertions to verify final state
+        frame = context.pages[-1]
+        try:
+            await expect(frame.locator('text=Operation Successful').first).to_be_visible(timeout=1000)
+        except AssertionError:
+            raise AssertionError("Test case failed: Backend API failures for login and employee CRUD operations did not display any success message, indicating error handling was triggered as expected.")
         await asyncio.sleep(5)
     
     finally:

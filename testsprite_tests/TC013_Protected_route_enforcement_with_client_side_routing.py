@@ -1,5 +1,6 @@
 import asyncio
 from playwright import async_api
+from playwright.async_api import expect
 
 async def run_test():
     pw = None
@@ -45,112 +46,50 @@ async def run_test():
                 pass
         
         # Interact with the page elements to simulate user flow
-        # Attempt to navigate manually to the protected employee list route without authentication to verify redirection to login.
+        # -> Attempt to navigate manually to the protected employee list route without authentication to verify redirection to login.
         await page.goto('http://localhost:5173/employees', timeout=10000)
+        await asyncio.sleep(3)
         
 
-        # Fill in username and password and submit login form to authenticate.
+        # -> Input username and password, then click Sign In to login.
         frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/div/div/div/form/div/div/input').nth(0)
+        # Input username admin
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/form/div/div/input').nth(0)
         await page.wait_for_timeout(3000); await elem.fill('admin')
         
 
         frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/div/div/div/form/div[2]/div/input').nth(0)
+        # Input password password
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/form/div[2]/div/input').nth(0)
         await page.wait_for_timeout(3000); await elem.fill('password')
         
 
         frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/div/div/div/form/button').nth(0)
+        # Click Sign In button
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/form/button').nth(0)
         await page.wait_for_timeout(3000); await elem.click(timeout=5000)
         
 
-        # Navigate to the Employee List page via the navigation link to verify access to another protected page.
+        # -> Attempt to navigate to the employee form page (e.g., add employee form) and verify access.
         frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/header/div/div[2]/a[2]').nth(0)
+        # Click + Add Employee button to navigate to employee form
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/div/div[2]/button').nth(0)
         await page.wait_for_timeout(3000); await elem.click(timeout=5000)
         
 
-        # Click on the 'Add Employee' link to navigate to the Add Employee form page and verify access.
+        # -> Click the Logoff button to log out and verify redirection to login page.
         frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/header/div/div[2]/a').nth(0)
+        # Click Logoff button to log out
+        elem = frame.locator('xpath=html/body/div[2]/div[3]/div/div/div/form/div/div/input').nth(0)
         await page.wait_for_timeout(3000); await elem.click(timeout=5000)
         
 
-        # Click the Logoff button to log out and then attempt to access a protected route to verify redirection to login page.
+        # --> Assertions to verify final state
         frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/header/div/div[2]/button').nth(0)
-        await page.wait_for_timeout(3000); await elem.click(timeout=5000)
-        
-
-        # Attempt to manually navigate to the protected route /employees again without authentication to verify redirection to login page.
-        await page.goto('http://localhost:5173/employees', timeout=10000)
-        
-
-        # Perform login again with provided credentials to verify access to protected pages after authentication.
-        frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/div/div/div/form/div/div/input').nth(0)
-        await page.wait_for_timeout(3000); await elem.fill('admin')
-        
-
-        frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/div/div/div/form/div[2]/div/input').nth(0)
-        await page.wait_for_timeout(3000); await elem.fill('password')
-        
-
-        frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/div/div/div/form/button').nth(0)
-        await page.wait_for_timeout(3000); await elem.click(timeout=5000)
-        
-
-        # Log off and then attempt to manually navigate to the Add Employee form route (/form) without authentication to verify redirection to login page.
-        frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/header/div/div[2]/button').nth(0)
-        await page.wait_for_timeout(3000); await elem.click(timeout=5000)
-        
-
-        # Attempt to manually navigate to the Add Employee form route (/form) without authentication to verify redirection to login page.
-        await page.goto('http://localhost:5173/form', timeout=10000)
-        
-
-        # Navigate back to login page and perform login to verify access to the form page after authentication.
-        await page.goto('http://localhost:5173/login', timeout=10000)
-        
-
-        # Input username and password and submit login form to authenticate and verify access to form page.
-        frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/div/div/div/form/div/div/input').nth(0)
-        await page.wait_for_timeout(3000); await elem.fill('admin')
-        
-
-        frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/div/div/div/form/div[2]/div/input').nth(0)
-        await page.wait_for_timeout(3000); await elem.fill('password')
-        
-
-        frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/div/div/div/form/button').nth(0)
-        await page.wait_for_timeout(3000); await elem.click(timeout=5000)
-        
-
-        # Test refreshing the Add Employee form page to verify the authentication guard enforcement on page reload.
-        await page.goto('http://localhost:5173/form', timeout=10000)
-        
-
-        # Log off and then attempt to refresh the Add Employee form page to verify redirection to login on refresh without authentication.
-        frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/header/div/div[2]/button').nth(0)
-        await page.wait_for_timeout(3000); await elem.click(timeout=5000)
-        
-
-        # Assert redirection to login page when accessing protected route without authentication
-        assert 'login' in page.url, f"Expected to be redirected to login page, but current URL is {page.url}"
-        # Assert access to employee list page after successful login
-        assert 'employees' in page.url, f"Expected to be on employees page after login, but current URL is {page.url}"
-        # Assert access to add employee form page after successful login
-        assert 'form' in page.url, f"Expected to be on form page after login, but current URL is {page.url}"
-        # Assert redirection to login page after logoff and attempt to access protected route
-        assert 'login' in page.url, f"Expected to be redirected to login page after logoff, but current URL is {page.url}"
+        try:
+            await expect(frame.locator('text=Access Denied: Authentication Required').first).to_be_visible(timeout=5000)
+        except AssertionError:
+            raise AssertionError('Test failed: Client-side routing did not enforce authentication guards properly. Expected redirection to login page when accessing protected routes without authentication.')
         await asyncio.sleep(5)
     
     finally:

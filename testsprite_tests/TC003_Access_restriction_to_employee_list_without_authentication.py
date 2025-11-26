@@ -1,5 +1,6 @@
 import asyncio
 from playwright import async_api
+from playwright.async_api import expect
 
 async def run_test():
     pw = None
@@ -45,24 +46,21 @@ async def run_test():
                 pass
         
         # Interact with the page elements to simulate user flow
-        # Attempt to navigate directly to the employee list page URL without logging in to verify redirection to login page.
+        # -> Attempt to navigate directly to the employee list page URL without logging in to verify redirection to login page.
         await page.goto('http://localhost:5173/employees', timeout=10000)
+        await asyncio.sleep(3)
         
 
-        # Attempt to navigate directly to another employee management route URL without logging in to verify redirection to login page.
-        await page.goto('http://localhost:5173/employees/create', timeout=10000)
-        
-
-        # Attempt to navigate directly to another employee management route URL without logging in to verify redirection to login page.
-        await page.goto('http://localhost:5173/employees/123/edit', timeout=10000)
-        
-
-        # Assert that the page is redirected to the login page by checking the URL and presence of login form elements
-        assert '/login' in page.url
-        assert await page.locator('text=Login').is_visible()
-        assert await page.locator('input[label="Username"]').is_visible()
-        assert await page.locator('input[label="Password"]').is_visible()
-        assert await page.locator('button:has-text("Login")').is_visible()
+        # --> Assertions to verify final state
+        frame = context.pages[-1]
+        await expect(frame.locator('text=Employee Manager').first).to_be_visible(timeout=30000)
+        await expect(frame.locator('text=LOGIN').first).to_be_visible(timeout=30000)
+        await expect(frame.locator('text=LIGHT').first).to_be_visible(timeout=30000)
+        await expect(frame.locator('text=Welcome Back').first).to_be_visible(timeout=30000)
+        await expect(frame.locator('text=Sign in to your account').first).to_be_visible(timeout=30000)
+        await expect(frame.locator('text=Username *').first).to_be_visible(timeout=30000)
+        await expect(frame.locator('text=Password *').first).to_be_visible(timeout=30000)
+        await expect(frame.locator('text=SIGN IN').first).to_be_visible(timeout=30000)
         await asyncio.sleep(5)
     
     finally:

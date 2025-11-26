@@ -1,5 +1,6 @@
 import asyncio
 from playwright import async_api
+from playwright.async_api import expect
 
 async def run_test():
     pw = None
@@ -45,59 +46,69 @@ async def run_test():
                 pass
         
         # Interact with the page elements to simulate user flow
-        # Input username and password, then click login button.
+        # -> Input username and password, then click Sign In button to login.
         frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/div/div/div/form/div/div/input').nth(0)
+        # Input username 'admin'
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/form/div/div/input').nth(0)
         await page.wait_for_timeout(3000); await elem.fill('admin')
         
 
         frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/div/div/div/form/div[2]/div/input').nth(0)
+        # Input password 'password'
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/form/div[2]/div/input').nth(0)
         await page.wait_for_timeout(3000); await elem.fill('password')
         
 
         frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/div/div/div/form/button').nth(0)
+        # Click Sign In button
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/form/button').nth(0)
         await page.wait_for_timeout(3000); await elem.click(timeout=5000)
         
 
-        # Fill in valid employee name, email, and position, then submit the form.
+        # -> Click the '+ Add Employee' button to open the add employee form.
         frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/div/div/div/form/div/div/input').nth(0)
-        await page.wait_for_timeout(3000); await elem.fill('John Doe')
-        
-
-        frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/div/div/div/form/div[2]/div/input').nth(0)
-        await page.wait_for_timeout(3000); await elem.fill('john.doe@example.com')
-        
-
-        frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/div/div/div/form/div[3]/div/input').nth(0)
-        await page.wait_for_timeout(3000); await elem.fill('Software Engineer')
-        
-
-        frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/div/div/div/form/button').nth(0)
+        # Click '+ Add Employee' button to open the add employee form
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/div/div[2]/button').nth(0)
         await page.wait_for_timeout(3000); await elem.click(timeout=5000)
         
 
-        # Verify backend API returned success response for employee creation.
+        # -> Click the '+ Add Employee' button (index 4) to open the add employee form.
         frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/div/div/div/div[2]/table/tbody/tr/td[5]/button').nth(0)
+        # Click '+ Add Employee' button to open the add employee form
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/div/div[2]/button').nth(0)
         await page.wait_for_timeout(3000); await elem.click(timeout=5000)
         
 
-        # Close the employee details popup to return to the employee list page and complete the task.
+        # -> Input valid employee name, email, and position, then submit the form.
         frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div[2]/div[3]/div/div[2]/button').nth(0)
+        # Input valid employee name 'Alice Smith'
+        elem = frame.locator('xpath=html/body/div[2]/div[3]/div/div/div/form/div/div/input').nth(0)
+        await page.wait_for_timeout(3000); await elem.fill('Alice Smith')
+        
+
+        frame = context.pages[-1]
+        # Input valid employee email 'alice.smith@example.com'
+        elem = frame.locator('xpath=html/body/div[2]/div[3]/div/div/div/form/div[2]/div/input').nth(0)
+        await page.wait_for_timeout(3000); await elem.fill('alice.smith@example.com')
+        
+
+        frame = context.pages[-1]
+        # Input valid employee position 'Product Manager'
+        elem = frame.locator('xpath=html/body/div[2]/div[3]/div/div/div/form/div[3]/div/input').nth(0)
+        await page.wait_for_timeout(3000); await elem.fill('Product Manager')
+        
+
+        frame = context.pages[-1]
+        # Click 'Add Employee' button to submit the form
+        elem = frame.locator('xpath=html/body/div[2]/div[3]/div/div/div/form/button').nth(0)
         await page.wait_for_timeout(3000); await elem.click(timeout=5000)
         
 
-        # Assertion: Verify new employee appears in the employee list with correct details.
+        # --> Assertions to verify final state
         frame = context.pages[-1]
-        employee_row = frame.locator('xpath=//table/tbody/tr[td[text()="John Doe"] and td[text()="john.doe@example.com"] and td[text()="Software Engineer"]]')
-        assert await employee_row.count() == 1, "New employee John Doe not found in the employee list with correct details."
+        await expect(frame.locator('text=Alice Smith').first).to_be_visible(timeout=30000)
+        await expect(frame.locator('text=alice.smith@example.com').first).to_be_visible(timeout=30000)
+        await expect(frame.locator('text=Product Manager').first).to_be_visible(timeout=30000)
         await asyncio.sleep(5)
     
     finally:

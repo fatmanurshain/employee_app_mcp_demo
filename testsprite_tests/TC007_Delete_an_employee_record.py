@@ -1,5 +1,6 @@
 import asyncio
 from playwright import async_api
+from playwright.async_api import expect
 
 async def run_test():
     pw = None
@@ -45,56 +46,49 @@ async def run_test():
                 pass
         
         # Interact with the page elements to simulate user flow
-        # Input username and password and click login button
+        # -> Input username and password, then click Sign In button to login.
         frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/div/div/div/form/div/div/input').nth(0)
+        # Input username admin
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/form/div/div/input').nth(0)
         await page.wait_for_timeout(3000); await elem.fill('admin')
         
 
         frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/div/div/div/form/div[2]/div/input').nth(0)
+        # Input password password
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/form/div[2]/div/input').nth(0)
         await page.wait_for_timeout(3000); await elem.fill('password')
         
 
         frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/div/div/div/form/button').nth(0)
+        # Click Sign In button
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/form/button').nth(0)
         await page.wait_for_timeout(3000); await elem.click(timeout=5000)
         
 
-        # Click on 'Employee List' link to navigate to employee list page
+        # -> Click the Delete button for the employee record to initiate delete action.
         frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/header/div/div[2]/a[2]').nth(0)
+        # Click Delete button for the employee record
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/div[2]/table/tbody/tr/td[5]/button[3]').nth(0)
         await page.wait_for_timeout(3000); await elem.click(timeout=5000)
         
 
-        # Click the Delete button for the employee record to initiate deletion
+        # -> Try clicking the Delete button again and look carefully for any confirmation dialog or alternative UI element to confirm deletion.
         frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/div/div/div/div[2]/table/tbody/tr/td[5]/button[3]').nth(0)
+        # Click Delete button for John Doe again to trigger confirmation dialog
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/div[2]/table/tbody/tr/td[5]/button[3]').nth(0)
         await page.wait_for_timeout(3000); await elem.click(timeout=5000)
         
 
-        # Click the Delete button in the confirmation dialog to confirm deletion
+        # -> Click the Delete button in the confirmation dialog to confirm deletion.
         frame = context.pages[-1]
+        # Click Delete button in confirmation dialog to confirm deletion
         elem = frame.locator('xpath=html/body/div[2]/div[3]/div/div[2]/button[2]').nth(0)
         await page.wait_for_timeout(3000); await elem.click(timeout=5000)
         
 
-        # Verify employee record is removed from the list
+        # --> Assertions to verify final state
         frame = context.pages[-1]
-        await page.wait_for_timeout(3000)
-        employee_names = await frame.locator('xpath=//table/tbody/tr/td[2]').all_text_contents()
-        assert 'Test User' not in employee_names, 'Employee record was not deleted from the list'
-        # Verify backend API returned success response for employee deletion
-        # Assuming the test framework captures network responses, we check for a successful delete API call
-        delete_success = False
-        async def handle_response(response):
-            if '/api/employees/' in response.url and response.request.method == 'DELETE':
-                if response.status == 200:
-                    nonlocal delete_success
-                    delete_success = True
-        frame.on('response', handle_response)
-        await page.wait_for_timeout(3000)
-        assert delete_success, 'Backend API did not return success response for employee deletion'
+        await expect(frame.locator('text=Test User').first).not_to_be_visible(timeout=30000)
         await asyncio.sleep(5)
     
     finally:

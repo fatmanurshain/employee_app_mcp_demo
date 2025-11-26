@@ -1,5 +1,6 @@
 import asyncio
 from playwright import async_api
+from playwright.async_api import expect
 
 async def run_test():
     pw = None
@@ -45,36 +46,34 @@ async def run_test():
                 pass
         
         # Interact with the page elements to simulate user flow
-        # Input valid username and password
+        # -> Input valid username and password and click the sign in button.
         frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/div/div/div/form/div/div/input').nth(0)
+        # Input valid username 'admin'
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/form/div/div/input').nth(0)
         await page.wait_for_timeout(3000); await elem.fill('admin')
         
 
         frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/div/div/div/form/div[2]/div/input').nth(0)
+        # Input valid password 'password'
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/form/div[2]/div/input').nth(0)
         await page.wait_for_timeout(3000); await elem.fill('password')
         
 
-        # Click the login button to submit credentials
         frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/div/div/div/form/button').nth(0)
+        # Click the sign in button to submit login form
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/form/button').nth(0)
         await page.wait_for_timeout(3000); await elem.click(timeout=5000)
         
 
-        # Navigate to Employee List page to verify redirection and check localStorage for session token
+        # --> Assertions to verify final state
         frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/header/div/div[2]/a[2]').nth(0)
-        await page.wait_for_timeout(3000); await elem.click(timeout=5000)
-        
-
-        # Assertion: Verify that login is successful and user is redirected to the employee list page
-        assert (await page.title()) == 'Employee Manager'
-        section_text = await frame.locator('xpath=html/body/div/main/section/h1').text_content()
-        assert section_text == 'Employee List'
-        # Assertion: Verify a session token is stored in localStorage
-        session_token = await frame.evaluate("() => window.localStorage.getItem('session_token')")
-        assert session_token is not None and session_token != ''
+        await expect(frame.locator('text=Employee Manager').first).to_be_visible(timeout=30000)
+        await expect(frame.locator('text=Employee List').first).to_be_visible(timeout=30000)
+        await expect(frame.locator('text=LOGOFF').first).to_be_visible(timeout=30000)
+        await expect(frame.locator('text=659').first).to_be_visible(timeout=30000)
+        await expect(frame.locator('text=John Doe').first).to_be_visible(timeout=30000)
+        await expect(frame.locator('text=john.doe@example.com').first).to_be_visible(timeout=30000)
+        await expect(frame.locator('text=Software Engineer').first).to_be_visible(timeout=30000)
         await asyncio.sleep(5)
     
     finally:

@@ -1,5 +1,6 @@
 import asyncio
 from playwright import async_api
+from playwright.async_api import expect
 
 async def run_test():
     pw = None
@@ -45,24 +46,70 @@ async def run_test():
                 pass
         
         # Interact with the page elements to simulate user flow
-        # Input username and password, then click login button to proceed to employee list page
+        # -> Input username and password, then click Sign In button to login.
         frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/div/div/div/form/div/div/input').nth(0)
+        # Input username admin
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/form/div/div/input').nth(0)
         await page.wait_for_timeout(3000); await elem.fill('admin')
         
 
         frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/div/div/div/form/div[2]/div/input').nth(0)
+        # Input password password
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/form/div[2]/div/input').nth(0)
         await page.wait_for_timeout(3000); await elem.fill('password')
         
 
         frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/div/div/div/form/button').nth(0)
+        # Click Sign In button to login
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/form/button').nth(0)
         await page.wait_for_timeout(3000); await elem.click(timeout=5000)
         
 
-        # Generic failing assertion since expected result is unknown
-        assert False, 'Test plan execution failed: employee details verification could not be completed.'
+        # -> Click the 'View' button for the employee John Doe to open detailed view modal or page.
+        frame = context.pages[-1]
+        # Click 'View' button to open detailed employee view
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/div[2]/table/tbody/tr/td[5]/button').nth(0)
+        await page.wait_for_timeout(3000); await elem.click(timeout=5000)
+        
+
+        # -> Close the detailed view modal to finish the verification.
+        frame = context.pages[-1]
+        # Click Close button to close the detailed employee view modal
+        elem = frame.locator('xpath=html/body/div/header/div/div[2]/button[2]').nth(0)
+        await page.wait_for_timeout(3000); await elem.click(timeout=5000)
+        
+
+        # -> Input username and password, then click Sign In button to login.
+        frame = context.pages[-1]
+        # Input username admin
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/form/div/div/input').nth(0)
+        await page.wait_for_timeout(3000); await elem.fill('admin')
+        
+
+        frame = context.pages[-1]
+        # Input password password
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/form/div[2]/div/input').nth(0)
+        await page.wait_for_timeout(3000); await elem.fill('password')
+        
+
+        frame = context.pages[-1]
+        # Click Sign In button to login
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/form/button').nth(0)
+        await page.wait_for_timeout(3000); await elem.click(timeout=5000)
+        
+
+        # -> Click the 'View' button for the employee John Doe to open detailed view modal or page.
+        frame = context.pages[-1]
+        # Click 'View' button to open detailed employee view
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/div[2]/table/tbody/tr/td[5]/button').nth(0)
+        await page.wait_for_timeout(3000); await elem.click(timeout=5000)
+        
+
+        # --> Assertions to verify final state
+        frame = context.pages[-1]
+        await expect(frame.locator('text=Test User').first).to_be_visible(timeout=30000)
+        await expect(frame.locator('text=test.user@example.com').first).to_be_visible(timeout=30000)
+        await expect(frame.locator('text=Tester').first).to_be_visible(timeout=30000)
         await asyncio.sleep(5)
     
     finally:

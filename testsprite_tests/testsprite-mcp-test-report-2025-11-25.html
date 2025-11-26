@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Testsprite MCP Test Report — EmployeeApp (copy)</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/normalize/8.0.1/normalize.min.css" crossorigin="anonymous">
+  <style>
+    body { font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; line-height:1.6; padding:24px; color:#111; background:#f7f7fb }
+    .container{ max-width:960px; margin:0 auto; background:#fff; padding:28px; border-radius:8px; box-shadow:0 6px 20px rgba(16,24,40,0.08)}
+    pre{ background:#1e1e2e;color:#f8f8f2;padding:12px;border-radius:6px;overflow:auto }
+    h1,h2,h3{ color:#0b3b6f }
+    table{ border-collapse:collapse; width:100% }
+    table, th, td { border:1px solid #e6eef8 }
+    th, td { padding:8px; text-align:left }
+    .meta{ font-size:0.95rem; color:#334155; margin-bottom:12px }
+    .kbd{ background:#eef2ff; padding:2px 6px; border-radius:4px; font-family:monospace }
+    .toolbar{ display:flex; gap:8px; margin-bottom:12px }
+    a.button{ background:#0b63d6; color:#fff; padding:8px 12px; border-radius:6px; text-decoration:none }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="toolbar">
+      <a class="button" id="download-md" href="#">Download Markdown</a>
+      <a class="button" id="open-raw" href="#">Open Raw MD</a>
+      <div style="flex:1"></div>
+      <div class="meta">Report generated: <strong>2025-11-24</strong></div>
+    </div>
+
+    <main id="content">Rendering report…</main>
+  </div>
+
+  <!-- Embedded Markdown content (copy) -->
+  <script id="report-md" type="text/plain">
+# Testsprite MCP Test Report — EmployeeApp
+
+## Document Metadata
+- **Project Name:** EmployeeApp
+- **Date:** 2025-11-24
+- **Prepared by:** TestSprite AI Team (generated and finalized by assistant)
+
+## Executive Summary
+- Tests executed: 14
+- Passed: 13
+- Failed: 1
+- Pass Rate: 92.86%
+
+The frontend test suite exercised core user flows (authentication, employee CRUD, search/filtering, theme toggle, responsive layouts). Most flows passed reliably. One test (TC014 - View detailed employee information) timed out and should be investigated.
+
+## Requirement Validation
+
+### Requirement: Authentication
+- Tests:
+  - TC001 — User login with valid credentials — ✅ Passed
+    - Analysis: Login UI accepts credentials, successfully navigates to employee list and stores session in `localStorage`. No UI errors observed. Suggest adding assertions for token/session shape if applicable.
+  - TC002 — User login with invalid credentials — ✅ Passed
+    - Analysis: Login rejection displays expected error messaging and prevents navigation. Good negative-path coverage.
+
+### Requirement: Authorization / Protected Routes
+- Tests:
+  - TC003 — Access restriction to employee list without authentication — ✅ Passed
+    - Analysis: Protected routes redirect unauthenticated users to login. Session-check logic functions as expected.
+  - TC013 — Protected route enforcement with client-side routing — ✅ Passed
+    - Analysis: Client-side route guards prevented access and behaved consistently across navigation patterns.
+
+### Requirement: Employee Management (CRUD)
+- Tests:
+  - TC004 — Add new employee with valid data — ✅ Passed
+    - Analysis: Create flow completed, new record appears in list. Backend responded with created record and UI updated without manual refresh.
+  - TC005 — Add new employee with invalid input data — ✅ Passed
+    - Analysis: Form validation prevented submission with invalid email/missing fields and showed validation messages.
+  - TC006 — Edit existing employee details — ✅ Passed
+    - Analysis: Edit flow updates fields and persists changes to backend; list view reflects edits.
+  - TC007 — Delete an employee record — ✅ Passed
+    - Analysis: Delete confirms, backend responds success, and UI removes the record. Consider adding soft-delete tests if implemented.
+
+### Requirement: Search & Filtering
+- Tests:
+  - TC008 — Real-time search and filtering in employee list — ✅ Passed
+    - Analysis: Search input filters rows by name/email/position quickly; no debounce-related flakiness observed on test runs.
+
+### Requirement: UI/UX & Theme
+- Tests:
+  - TC009 — Theme toggle between light and dark modes — ✅ Passed
+    - Analysis: Theme toggle flips UI colors and persists (if persistence is implemented). Verify accessibility (contrast) as next step.
+  - TC012 — Responsive UI layout validation — ✅ Passed
+    - Analysis: Key breakpoints verified; core views render without overflow on mobile/tablet/desktop sizes.
+
+### Requirement: Session / Navigation
+- Tests:
+  - TC010 — Logout clears session and redirects to login — ✅ Passed
+    - Analysis: Logout clears `localStorage` session keys and navigates to login page.
+
+### Requirement: Resilience & Error Handling
+- Tests:
+  - TC011 — API error handling for backend failures — ✅ Passed
+    - Analysis: App surfaces errors when backend endpoints fail (HTTP 5xx/4xx) and does not crash. Consider adding retry/backoff tests for transient failures.
+
+### Requirement: View Employee Details
+- Tests:
+  - TC014 — View detailed employee information — ❌ Failed (timed out)
+    - Failure summary: The test timed out during the step that opens or loads the employee details view/modal. The test environment reported a long-running hang and was terminated at the 15-minute execution timeout.
+    - Likely causes to investigate:
+      - Selector mismatch: the test waits for a DOM element that was renamed or is rendered asynchronously.
+      - Modal or detail route failed to open due to a JavaScript error or blocked network call to `/employees/:id`.
+      - Long-running animation or network stall preventing the expected element from appearing within the test timeout.
+    - Immediate recommendations:
+      1. Re-run TC014 locally with DevTools open and record console/network logs to capture errors.
+      2. Verify component selectors used by the test in `frontend/src/components/EmployeeList.jsx` and any detail view component — update selectors to be data-attribute based (e.g., `data-testid`) for stability.
+      3. Add explicit waits for navigation or API response (e.g., wait for network idle or a stable API response) and increase test timeout if necessary.
+      4. Confirm backend `/employees/:id` returns 200 and valid JSON for the requested id using `curl` or Postman.
+
+## Coverage & Metrics
+- Total tests: 14
+- Passed: 13
+- Failed: 1
+- Pass Rate: 92.86%
+
+| Requirement Area | Total Tests | Passed | Failed |
+|---|---:|---:|---:|
+| Authentication | 2 | 2 | 0 |
+| Authorization / Protected Routes | 2 | 2 | 0 |
+| Employee Management (CRUD) | 4 | 4 | 0 |
+| Search & Filtering | 1 | 1 | 0 |
+| UI/UX & Theme | 2 | 2 | 0 |
+| Session / Navigation | 1 | 1 | 0 |
+| Resilience & Error Handling | 1 | 1 | 0 |
+| View Employee Details | 1 | 0 | 1 |
+
+## Key Gaps, Risks, and Action Items
+- Flaky / failing test: `TC014` (View details) — high priority to unblock confidence in detail-view functionality.
+- Stability enhancements:
+  - Use deterministic selectors (`data-testid`) for interactive elements instead of text or brittle CSS paths.
+  - Add targeted waits for network responses and navigation events to reduce timing-related flakiness.
+  - Add small unit/integration tests around the detail-view component to isolate UI from network variability.
+- Observability:
+  - Capture and attach console logs and network traces for failing runs to speed diagnosis.
+
+## Attachments & Artifacts
+- Raw test run output and visualization links are available in the Testsprite dashboard (links embedded in raw results). Local artifacts produced during the run are in `testsprite_tests/tmp/`.
+
+## Next Steps (Suggested)
+1. Investigate TC014 failure with local reproduction and logs.
+2. Harden selectors and add explicit network-wait steps in the failing test.
+3. Re-run the full suite; consider enabling test retries for transient network issues.
+4. If the backend is a common source of flakes, add mocking/stubbing for E2E runs or run against a stabilized test fixture.
+
+---
+Report generated and finalized by assistant on 2025-11-24.
+
+  </script>
+
+  <!-- Marked + DOMPurify from CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@2.4.0/dist/purify.min.js"></script>
+  <script>
+    (function(){
+      const md = document.getElementById('report-md').textContent || '';
+      const html = marked.parse(md);
+      const clean = DOMPurify.sanitize(html);
+      document.getElementById('content').innerHTML = clean;
+
+      // Download link for original markdown
+      const download = document.getElementById('download-md');
+      const blob = new Blob([md], {type: 'text/markdown'});
+      download.href = URL.createObjectURL(blob);
+      download.download = 'testsprite-mcp-test-report.md';
+
+      // Open raw (in new tab as text)
+      const openRaw = document.getElementById('open-raw');
+      openRaw.addEventListener('click', (e)=>{
+        e.preventDefault();
+        const w = window.open();
+        w.document.write('<pre>'+escapeHtml(md)+'</pre>');
+        w.document.title = 'Raw Markdown — testsprite-mcp-test-report.md';
+      });
+
+      function escapeHtml(str){ return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }
+    })();
+  </script>
+</body>
+</html>

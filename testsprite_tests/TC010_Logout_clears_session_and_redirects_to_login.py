@@ -1,5 +1,6 @@
 import asyncio
 from playwright import async_api
+from playwright.async_api import expect
 
 async def run_test():
     pw = None
@@ -45,39 +46,49 @@ async def run_test():
                 pass
         
         # Interact with the page elements to simulate user flow
-        # Input username and password, then click login button to authenticate.
+        # -> Input username and password, then click Sign In button to login.
         frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/div/div/div/form/div/div/input').nth(0)
+        # Input username 'admin'
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/form/div/div/input').nth(0)
         await page.wait_for_timeout(3000); await elem.fill('admin')
         
 
         frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/div/div/div/form/div[2]/div/input').nth(0)
+        # Input password 'password'
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/form/div[2]/div/input').nth(0)
         await page.wait_for_timeout(3000); await elem.fill('password')
         
 
         frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/div/div/div/form/button').nth(0)
+        # Click Sign In button to submit login form
+        elem = frame.locator('xpath=html/body/div/main/div/div/div/div/form/button').nth(0)
         await page.wait_for_timeout(3000); await elem.click(timeout=5000)
         
 
-        # Click the Logoff button to initiate logout.
+        # -> Click logout button in the navigation menu to initiate logout.
         frame = context.pages[-1]
-        elem = frame.locator('xpath=html/body/div/header/div/div[2]/button').nth(0)
+        # Click logout button in the navigation menu
+        elem = frame.locator('xpath=html/body/div/header/div/div[2]/button[2]').nth(0)
         await page.wait_for_timeout(3000); await elem.click(timeout=5000)
         
 
-        # Attempt to access the employee list page after logout to verify access is denied and user is redirected to login.
-        await page.goto('http://localhost:5173/employee-list', timeout=10000)
+        # -> Check localStorage to verify session data is cleared after logout.
+        frame = context.pages[-1]
+        # Click Login link to ensure page is fully loaded and stable
+        elem = frame.locator('xpath=html/body/div/header/div/div[2]/a').nth(0)
+        await page.wait_for_timeout(3000); await elem.click(timeout=5000)
         
 
-        # Verify session data in localStorage is cleared after logout
-        session_data = await page.evaluate('window.localStorage.getItem("session")')
-        assert session_data is None or session_data == '', 'Session data should be cleared after logout'
+        # -> Attempt to access employee list page after logout to verify access is denied and redirection to login occurs.
+        await page.goto('http://localhost:5173/employee-list', timeout=10000)
+        await asyncio.sleep(3)
         
-        # Verify redirection to the login page
-        assert '/login' in page.url, f'Expected to be redirected to login page, but current URL is {page.url}'
-        
+
+        # --> Assertions to verify final state
+        frame = context.pages[-1]
+        await expect(frame.locator('text=Sign In').first).to_be_visible(timeout=30000)
+        await expect(frame.locator('text=Welcome Back').first).to_be_visible(timeout=30000)
+        await expect(frame.locator('text=Sign in to your account').first).to_be_visible(timeout=30000)
         await asyncio.sleep(5)
     
     finally:
